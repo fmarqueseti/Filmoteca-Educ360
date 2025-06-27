@@ -29,7 +29,7 @@
            COPY 'CPVIDMSG'. *> MESSAGES
            COPY 'CPVIDFCW'. *> MOVIES DAT WORKBOOK
            COPY 'CPVIDABE'. *> ABEND
-           77 WRK-DATFILE-CREATED   PIC X VALUE 'N'.
+       77  WRK-DATFILE-CREATED      PIC X VALUE 'N'.
       *
        SCREEN SECTION.
            COPY 'SCVIDBAN'. *> BANNER - ASCII ART
@@ -65,6 +65,7 @@
            COPY 'CPVIDDTE'. *> DATE/TIME PROCEDURE
            MOVE "     * * * * MENU PRINCIPAL * * * *" TO WRK-TITLE.
            MOVE "PF3=FIM"                             TO WRK-KEYS.
+           MOVE '0'                                   TO WRK-OPTION.
       *
            DISPLAY SCREEN-MAIN.
       *
@@ -88,6 +89,7 @@
              WHEN '4' CALL 'LSVIDPRG'
              WHEN '5' CALL 'IMVIDPRG'
              WHEN '6' CALL 'XPVIDPRG'
+             WHEN '7' CALL 'JSVIDPRG'
              WHEN '0' CONTINUE
              WHEN OTHER PERFORM 0310-OTHER
            END-EVALUATE.

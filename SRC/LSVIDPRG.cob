@@ -32,11 +32,11 @@
            COPY 'CPVIDMSG'. *> MESSAGES
            COPY 'CPVIDFCW'. *> MOVIES DAT WORKBOOK
            COPY 'CPVIDABE'. *> ABEND
+           COPY 'CPVIDSRC'. *> SEARCH RECORD GENRES
       *
-       77 WRK-LST-LINE              PIC 9(02) USAGE COMP-3 VALUE 14.
-       77 WRK-LST-PAGE              PIC 9(02) USAGE COMP-3 VALUE 01.
-       77 WRK-LST-COUNT             PIC 9(02) USAGE COMP-3 VALUE 01.
-       77 WRK-CRT-STATUS            PIC 9(03).
+       77  WRK-LST-LINE             PIC 9(02) USAGE COMP-3 VALUE 14.
+       77  WRK-LST-PAGE             PIC 9(02) USAGE COMP-3 VALUE 01.
+       77  WRK-LST-COUNT            PIC 9(02) USAGE COMP-3 VALUE 01.
       *
        SCREEN SECTION.
            COPY 'SCVIDMAN'. *> MAIN SCREEN
@@ -46,6 +46,7 @@
       *
        PROCEDURE DIVISION.
        0000-MAIN SECTION.
+           INITIALIZE WRK-CONTINUE.
            PERFORM 0100-OPEN-DATA.
       *     PERFORM 0200-VALIDATE-DATA.
            PERFORM 0300-PROCESS-DATA UNTIL WRK-CONTINUE EQUAL 'N'
@@ -83,8 +84,6 @@
                    TO WS-ABEND-MESSAGE
                PERFORM 0600-ROT-ABEND
            END-IF.
-      *
-
        0100-OPEN-DATA-END. EXIT.
 
        0200-VALIDATE-DATA SECTION.
@@ -101,13 +100,15 @@
            DISPLAY SCREEN-LIST.
       *
            PERFORM VARYING WRK-LST-COUNT
-             FROM 1 BY 1 UNTIL WRK-LST-COUNT EQUAL 8
-                            OR FS-MOVIES EQUAL 10
+             FROM 1 BY 1 UNTIL WRK-LST-COUNT EQUAL 08
+                            OR FS-MOVIES     EQUAL 10
       *
-               DISPLAY CODIGO AT LINE WRK-LST-LINE COLUMN 14
-               DISPLAY TITULO AT LINE WRK-LST-LINE COLUMN 23
-               DISPLAY GENERO AT LINE WRK-LST-LINE COLUMN 56
-               DISPLAY NOTA   AT LINE WRK-LST-LINE COLUMN 68
+               PERFORM 0310-SRC-GENRE
+      *
+               DISPLAY CODIGO       AT LINE WRK-LST-LINE COLUMN 14
+               DISPLAY TITULO       AT LINE WRK-LST-LINE COLUMN 23
+               DISPLAY LNK-GEN-DESC AT LINE WRK-LST-LINE COLUMN 56
+               DISPLAY NOTA         AT LINE WRK-LST-LINE COLUMN 68
       *
                ADD 1 TO WRK-LST-LINE
                READ MOVIES
@@ -136,6 +137,12 @@
                END-IF
            END-IF.
        0300-PROCESS-DATA-END. EXIT.
+
+       0310-SRC-GENRE SECTION.
+           MOVE GENERO TO LNK-GEN-COD.
+           MOVE 0      TO LNK-GEN-DESC-LINE.
+           CALL 'SRVIDPRG' USING LNK-GENRES.
+       0310-SRC-GENRE-END. EXIT.
 
        0400-PRINT-RESULTS SECTION.
        0400-PRINT-RESULTS-END. EXIT.

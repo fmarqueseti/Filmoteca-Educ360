@@ -7,10 +7,11 @@
            05 LINE 08 COLUMN 10 VALUE "³ 2. ALTERAR    ³".
            05 LINE 09 COLUMN 10 VALUE "³ 3. EXCLUIR    ³".
            05 LINE 10 COLUMN 10 VALUE "³ 4. LISTAR     ³".
-           05 LINE 11 COLUMN 10 VALUE "³ 5. IMPORTAR   ³".
-           05 LINE 12 COLUMN 10 VALUE "³ 6. EXPORTAR   ³".
-           05 LINE 13 COLUMN 10 VALUE "³ 0. SAIR       ³".
-           05 LINE 14 COLUMN 10 VALUE "³               ³".
-           05 LINE 15 COLUMN 10 VALUE "³ OPCAO...: [ ] ³".
-           05 LINE 16 COLUMN 10 VALUE "ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ".
-           05 LINE 15 COLUMN 23 PIC X(01) USING WRK-OPTION.
+           05 LINE 11 COLUMN 10 VALUE "³ 5. RESTAURAR  ³".
+           05 LINE 12 COLUMN 10 VALUE "³ 6. BACKUP     ³".
+           05 LINE 13 COLUMN 10 VALUE "³ 7. EXPORTAR   ³".
+           05 LINE 14 COLUMN 10 VALUE "³ 0. SAIR       ³".
+           05 LINE 15 COLUMN 10 VALUE "³               ³".
+           05 LINE 16 COLUMN 10 VALUE "³ OPCAO...: [ ] ³".
+           05 LINE 17 COLUMN 10 VALUE "ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ".
+           05 LINE 16 COLUMN 23 PIC X(01) USING WRK-OPTION.

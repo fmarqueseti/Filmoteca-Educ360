@@ -24,14 +24,17 @@ Além da finalidade de documentação, a funcionalidade de exportação permite 
 ├── SRC/                       # Programas fonte COBOL, módulos principais
 │   ├── CPY/                   # COPYBOOKS utilizados nos programas
 ├── DAT/                       # Arquivos de dados
+│   ├── GENRE.dat              # Arquivo sequencial de dados de gêneros
 │   ├── MOVIES.dat             # Arquivo indexado de dados de filmes
 │   ├── MOVIES-IMP.csv         # Arquivos de importação (gerado automaticamente por ferramenta de IA)
 │   ├── MOVIES-EXP.csv         # Arquivos de exportação
 ├── DOC/                       # Arquivos de documentação
-│   ├── VIDEOTECA.png          # Definição do arquivo de dados
+│   ├── DBMODEL.png            # Definição lógica dos dados
+│   ├── VIDEOTECA.png          # Definição dos arquivos de dados
 │   ├── VIDEOTECA.drawio       # Diagrama dos componentes do sistema
 │   ├── MNVIDPRG.png           # Diagrama dos componentes do menu principal
 ```
+
 ---
 
 ## 🧾 Estrutura do Arquivo de Dados
@@ -44,11 +47,25 @@ Além da finalidade de documentação, a funcionalidade de exportação permite 
 |:------:|:-------:|:-------:|:--------:|-------------|----------|------------------------------------------|
 | 001    | 005     | 005     | 00       | Numérico    | CODFILME | Código de identificação única do filme   |
 | 006    | 035     | 030     | 00       | Alfanumérico| TITULO   | Título do filme                          |
-| 036    | 043     | 008     | 00       | Alfanumérico| GENERO   | Gênero de classificação do filme         |
+| 036    | 043     | 002     | 00       | Alfanumérico| GENERO   | Gênero de classificação do filme         |
 | 044    | 046     | 003     | 00       | Numérico    | DURACAO  | Duração (contado em minutos)             |
 | 047    | 061     | 015     | 00       | Alfanumérico| DISTRIB  | Nome da distribuidora                    |
 | 062    | 063     | 002     | 00       | Numérico    | NOTA     | Nota atribuída ao filme                  |
 | 064    | 100     | 037     | -        | Alfanumérico| FILLER   | Sem uso                                  |
+
+> Arquivo: `GENRES.dat`
+> Tipo: Sequencial
+> LRECL: 15
+
+| Início | Término | Tamanho | Decimais | Tipo        | Label    | Descrição                                |
+|:------:|:-------:|:-------:|:--------:|-------------|----------|------------------------------------------|
+| 001    | 003     | 002     | 00       | Numérico    | CODIGO   | Código de identificação única do gênero  |
+| 003    | 011     | 008     | 00       | Alfanumérico| GENERO   | Nome do Gênero do filme                  |
+| 012    | 015     | 004     | -        | Alfanumérico| FILLER   | Sem uso                                  |
+
+> Modelo lógico dos dados
+
+![1](https://github.com/fmarqueseti/Filmoteca-Educ360/blob/main/DOC/DBMODEL.png)
 
 ---
 
@@ -65,11 +82,18 @@ Além da finalidade de documentação, a funcionalidade de exportação permite 
    - Se confirmado: "Filme excluído com sucesso".
    - Senão, informar erro ao excluir.
 5. A listagem mostra todos os registros em tela e retorna ao menu.
-6. Permitir a importação dos dados a partir de um arquivo CSV.
+6. Permitir a importação dos dados a partir de um arquivo CSV (restauração de dados).
    - O arquivo deve existir na pasta `DAT/`.
-7. Permitir a exportação dos dados a um arquivo CSV.
+   - Exibir a estatísticas de registros lidos, importados e ignorados.
+   - Deve ser gerado um relatório com os registros ignorados (na pasta `DAT/`).
+      - Se o arquivo existir, devem ser acrescentados os registros ignorados no final.
+7. Permitir a exportação dos dados a um arquivo CSV (cópia de segurança dos dados).
    - Se o arquivo não existir, deve criá-lo na pasta `DAT/`.
    - Se existir, deve sobrescrevê-lo.
+8. Permitir a exportação dos dados a um arquivo JSON.
+   - Se o arquivo não existir, deve criá-lo na pasta `DAT/`.
+   - Se existir, deve sobrescrevê-lo.
+9. Adote boas práticas no desenvolvimento e modularização da solução, com foco em lógica estruturada e reusabilidade de código.
 
 ---
 
@@ -92,6 +116,7 @@ Além da finalidade de documentação, a funcionalidade de exportação permite 
 > - Capacidade de cancelar ou sair sem gravar.
 > - Aceitação de "s" minúsculo ou "S" maiúsculo como confirmação.
 > - Validação da nota (de zero a dez).
+> - Validar o gênero informado em arquivo de dados, permitindo que o usuário liste todos os gêneros disponíveis. 
 
 ---
 
@@ -99,51 +124,57 @@ Além da finalidade de documentação, a funcionalidade de exportação permite 
 
 ### Estrutura geral de nomes (8 caracteres): ```[XX][YYY][ZZZ]```
 - ```XX```   = tipo ou módulo
-
 - ```YYY```  = identificador do sistema (ex: VID, para "videoteca")
-
-- ```ZZZ```    = função ou tipo específico
+- ```ZZZ```  = função ou tipo específico
 
 ### Arquivos Fonte COBOL
-| Tipo       | Nome     | Descrição                                    |
-|------------|:--------:|----------------------------------------------|
-| Principal  | MNVIDPRG | Módulo principal do sistema (menu principal) |
-| Incluir    | INVIDPRG | Inclusão de registros                        |
-| Alterar    | ALVIDPRG | Alteração de registros                       |
-| Excluir    | EXVIDPRG | Exclusão de registros                        |
-| Listar     | LSVIDPRG | Consulta em tela                             |
-| Importação | IMVIDPRG | Importação de dados (CSV)                    |
-| Exportar   | XPVIDPRG | Exportação de dados (CSV)                    |
+| Tipo       | Nome     | Descrição                                        |
+|------------|:--------:|--------------------------------------------------|
+| Principal  | MNVIDPRG | Módulo principal do sistema (menu principal)     |
+| Incluir    | INVIDPRG | Inclusão de registros                            |
+| Alterar    | ALVIDPRG | Alteração de registros                           |
+| Excluir    | EXVIDPRG | Exclusão de registros                            |
+| Listar     | LSVIDPRG | Consulta em tela                                 |
+| Restaurar  | IMVIDPRG | Importação de dados (CSV)                        |
+| Backup     | XPVIDPRG | Exportação de dados (CSV)                        |
+| Exportar   | JSVIDPRG | Exportação de dados (JSON)                       |
+| Busca Gen  | SRVIDPRG | Módulo de busca, listagem e validação de gêneros |
 
 ### Arquivos de COPYBOOKS
 
 #### Gerais (seção de armazenamento da área de trabalho)
 
-| Tipo     | Nome     | Descrição                                                                 |
-|----------|:--------:|---------------------------------------------------------------------------|
-| Copybook | CPVIDABE | Variáveis da rotina de abend (*abnormal ending*)                          |
-| Copybook | CPVIDDAT | Variáveis de definição do arquivo de acesso indexado de dados de filmes   |
-| Copybook | CPVIDDTE | Variáveis da rotina de data/hora (usadas na tela principal)               |
-| Copybook | CPVIDEDT | Variáveis da tela de edição                                               |
-| Copybook | CPVIDFCV | Variáveis de descrição do arquivo de dados                                |
-| Copybook | CPVIDFCW | Variáveis de controle (*status*) do arquivo de dados                      |
-| Copybook | CPVIDMAN | Variáveis da tela principal                                               |
-| Copybook | CPVIDMNU | Variáveis do menu principal                                               |
-| Copybook | CPVIDMSG | Variáveis da rotina de mensagens                                          |
-| Copybook | CPVIDRAB | Rotina de abend (*abnormal ending*)                                       |
-| Copybook | CPVIDRVD | Rotina de validação de campos                                             |
-| Copybook | CPVIDSEQ | Variáveis de definição do arquivo de acesso sequencial de dados de filmes |
+| Tipo     | Nome     | Descrição                                                                  |
+|----------|:--------:|----------------------------------------------------------------------------|
+| Copybook | CPVIDABE | Variáveis da rotina de abend (*abnormal ending*)                           |
+| Copybook | CPVIDDAT | Variáveis de definição do arquivo de acesso indexado de dados de filmes    |
+| Copybook | CPVIDDTE | Variáveis da rotina de data/hora (usadas na tela principal)                |
+| Copybook | CPVIDEDT | Variáveis da tela de edição                                                |
+| Copybook | CPVIDFCV | Variáveis de descrição do arquivo de dados de filmes                       |
+| Copybook | CPVIDFCW | Variáveis de controle (*status*) do arquivo de dados de filmes             |
+| Copybook | CPVIDGEN | Variáveis de descrição do arquivo de dados de gêneros                      |
+| Copybook | CPVIDGES | Variáveis de definição do arquivo de acesso sequencial de dados de gêneros |
+| Copybook | CPVIDGEW | Variáveis de controle (*status*) do arquivo de dados de gêneros            |
+| Copybook | CPVIDGSE | Rotinas de busca, listagem e validação de gêneros                          |
+| Copybook | CPVIDMAN | Variáveis da tela principal                                                |
+| Copybook | CPVIDMNU | Variáveis do menu principal                                                |
+| Copybook | CPVIDMSG | Variáveis da rotina de mensagens                                           |
+| Copybook | CPVIDRAB | Rotina de abend (*abnormal ending*)                                        |
+| Copybook | CPVIDRVD | Rotina de validação de campos                                              |
+| Copybook | CPVIDSEQ | Variáveis de definição do arquivo de acesso sequencial de dados de filmes  |
+| Copybook | CPVIDSRC | Variáveis de tela da rotina de seleção de gênero                           |
 
 #### Telas (screen)
 
-| Tipo | Nome     | Descrição                               |
-|------|:--------:|-----------------------------------------|
-| Tela | SCVIDBAN | Definição da tela do banner (ASCII ART) |
-| Tela | SCVIDEDT | Definição da tela de edição             |
-| Tela | SCVIDLST | Definição da tela da listagem em tela   |
-| Tela | SCVIDMAN | Definição da tela principal             |
-| Tela | SCVIDMNU | Definição da tela de menu               |
-| Tela | SCVIDMSG | Definição da tela de mensagens          |
+| Tipo | Nome     | Descrição                                |
+|------|:--------:|------------------------------------------|
+| Tela | SCVIDBAN | Definição da tela do banner (ASCII ART)  |
+| Tela | SCVIDEDT | Definição da tela de edição              |
+| Tela | SCVIDGEN | Definição da tela de listagem de gêneros |
+| Tela | SCVIDLST | Definição da tela da listagem em tela    |
+| Tela | SCVIDMAN | Definição da tela principal              |
+| Tela | SCVIDMNU | Definição da tela de menu                |
+| Tela | SCVIDMSG | Definição da tela de mensagens           |
 
 ---
 ## 🗂️ Componentes do Sistema
@@ -163,18 +194,20 @@ cobc -c EXVIDPRG.cob
 cobc -c LSVIDPRG.cob
 cobc -c IMVIDPRG.cob
 cobc -c XPVIDPRG.cob
-cobc -x -o FILMOTECA MNVIDPRG.cob INVIDPRG.o ALVIDPRG.o EXVIDPRG.o LSVIDPRG.o IMVIDPRG.o XPVIDPRG.o
+cobc -c SRVIDPRG.cob
+cobc -c JSVIDPRG.cob
+cobc -x -o FILMOTECA MNVIDPRG.cob INVIDPRG.o ALVIDPRG.o EXVIDPRG.o LSVIDPRG.o IMVIDPRG.o XPVIDPRG.o SRVIDPRG.o JSVIDPRG.o
 ./FILMOTECA
 ```
 
-> Certifique-se de que o diretório `DAT/` exista e que o arquivo `MOVIES.dat` possa ser criado, lido e alterado no mesmo.
+> Certifique-se de que o diretório `DAT/` exista, que o arquivo `MOVIES.dat` possa ser criado, lido e modificado dentro dele, e que o arquivo `GENRE.dat` esteja presente.
 
 ---
 
 ## 🎥 Demonstração em Vídeo
 
 Assista à apresentação do projeto no YouTube:
-▶️ [https://youtu.be/qcP_ejPqp70](https://youtu.be/qcP_ejPqp70)
+▶️ [https://youtu.be/Hq34DwSu0N4](https://youtu.be/Hq34DwSu0N4)
 
 ---
 

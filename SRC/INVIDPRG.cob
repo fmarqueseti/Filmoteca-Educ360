@@ -30,6 +30,7 @@
            COPY 'CPVIDMSG'. *> MESSAGES
            COPY 'CPVIDFCW'. *> MOVIES DAT WORKBOOK
            COPY 'CPVIDABE'. *> ABEND
+           COPY 'CPVIDSRC'. *> SEARCH RECORD GENRES
       *
        SCREEN SECTION.
            COPY 'SCVIDMAN'. *> MAIN SCREEN
@@ -39,6 +40,7 @@
       *
        PROCEDURE DIVISION.
        0000-MAIN SECTION.
+           INITIALIZE WRK-CONTINUE.
            PERFORM 0100-OPEN-DATA.
            PERFORM 0300-PROCESS-DATA UNTIL WRK-CONTINUE EQUAL 'N'
                                         OR WRK-CONTINUE EQUAL 'n'.
@@ -69,19 +71,27 @@
        0300-PROCESS-DATA SECTION.
            COPY 'CPVIDDTE'. *> DATE/TIME PROCEDURE
            MOVE "    * * * * INCLUSAO DE FILME * * * *"    TO WRK-TITLE.
-           MOVE "PF3=FIM   TAB=PROX CAMPO   ENTER=CONFIRMA" TO WRK-KEYS.
+           MOVE "PF3=FIM  TAB=PROX CAMPO  ENTER=CONFIRMA/ESCOLHE GENERO"
+             TO WRK-KEYS.
            MOVE 8 TO WRK-LINE.
-           INITIALIZE REG-FIL.
+           INITIALIZE REG-FIL WRK-MSG WRK-IS-VALID.
+           MOVE '+' TO GENERO.
       *
            DISPLAY SCREEN-MAIN.
            DISPLAY SCREEN-MENU.
            DISPLAY SCREEN-EDIT.
            ACCEPT  SCREEN-EDIT-KEY.
       *
+           IF CODIGO EQUAL ZEROES
+               MOVE 'N' TO WRK-CONTINUE
+               EXIT SECTION
+           END-IF.
+      *
            READ MOVIES
                INVALID KEY
                    PERFORM 0310-PROCESS-EDIT-DATA
                NOT INVALID KEY
+                   PERFORM 0320-SRC-GENRE
                    DISPLAY SCREEN-EDIT-DDS
                    MOVE '47FILME JA CADASTRADO! NOVO CADASTRO (S/N)?'
                      TO WRK-MSG
@@ -92,17 +102,15 @@
        0300-PROCESS-DATA-END. EXIT.
 
        0310-PROCESS-EDIT-DATA SECTION.
-           ACCEPT  SCREEN-EDIT-DDS.
            INITIALIZE WRK-MSG.
+           ACCEPT  SCREEN-EDIT-DDS.
       *
+           PERFORM 0320-SRC-GENRE.
            PERFORM 0200-VALIDATE-DATA.
-           IF WRK-IS-VALID EQUALS 'N'
+           IF WRK-IS-VALID EQUAL 'N'
                MOVE WRK-VALID-MESSAGE TO WRK-MSG
                DISPLAY SCREEN-MSG
                ACCEPT SCREEN-WAIT
-      *
-               INITIALIZE WRK-MSG
-               MOVE '27NOVO CADASTRO (S/N)?' TO WRK-MSG
            ELSE
                INITIALIZE WRK-MSG
                MOVE '42CONFIRMA A GRAVACAO DO FILME (S/N)?' TO WRK-MSG
@@ -126,13 +134,17 @@
                    INITIALIZE WRK-MSG
                    MOVE '27NOVO CADASTRO (S/N)?' TO WRK-MSG
                END-IF
-      *
+      *      
                DISPLAY SCREEN-CONFIRMATION
                ACCEPT SCREEN-CONFIRMATION-WAIT
                MOVE WRK-AWAIT TO WRK-CONTINUE
            END-IF.
       *
        0310-PROCESS-EDIT-DATA-END. EXIT.
+           
+       0320-SRC-GENRE SECTION.
+           COPY 'CPVIDGSE'. *> SEARCH GENRE ROUTINE
+       0320-SRC-GENRE-END. EXIT.
 
        0400-PRINT-RESULTS SECTION.
        0400-PRINT-RESULTS-END. EXIT.

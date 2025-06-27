@@ -20,8 +20,8 @@
       *
        DATA DIVISION.
        FILE SECTION.
-       FD MOVIES.
-           COPY 'CPVIDDAT'.
+       FD  MOVIES.
+           COPY 'CPVIDDAT'. *> MOVIES DATA FILE
       *
        WORKING-STORAGE SECTION.
            COPY 'CPVIDMAN'. *> MAIN SCREEN
@@ -30,6 +30,7 @@
            COPY 'CPVIDMSG'. *> MESSAGES
            COPY 'CPVIDFCW'. *> MOVIES DAT WORKBOOK
            COPY 'CPVIDABE'. *> ABEND
+           COPY 'CPVIDSRC'. *> SEARCH RECORD GENRES
       *
        SCREEN SECTION.
            COPY 'SCVIDMAN'. *> MAIN SCREEN
@@ -39,6 +40,7 @@
       *
        PROCEDURE DIVISION.
        0000-MAIN SECTION.
+           INITIALIZE WRK-CONTINUE LNK-GENRES.
            PERFORM 0100-OPEN-DATA.
       *     PERFORM 0200-VALIDATE-DATA.
            PERFORM 0300-PROCESS-DATA UNTIL WRK-CONTINUE EQUAL 'N'
@@ -50,7 +52,6 @@
 
        0100-OPEN-DATA SECTION.
            OPEN I-O MOVIES.
-      *
            IF FS-MOVIES NOT EQUAL "00"
                MOVE '46ERRO AO ABRIR ARQUIVO DE DADOS DE FILMES.'
                    TO WRK-MSG
@@ -70,9 +71,10 @@
        0300-PROCESS-DATA SECTION.
            COPY 'CPVIDDTE'. *> DATE/TIME PROCEDURE
            MOVE "    * * * * EXCLUSAO DE FILME * * * *"    TO WRK-TITLE.
-           MOVE "PF3=FIM   TAB=PROX CAMPO   ENTER=CONFIRMA" TO WRK-KEYS.
-           MOVE 10                                          TO WRK-LINE.
-           INITIALIZE REG-FIL.
+           MOVE "PF3=FIM  TAB=PROX CAMPO  ENTER=CONFIRMA/ESCOLHE GENERO"
+             TO WRK-KEYS.
+           MOVE 10                                         TO WRK-LINE.
+           INITIALIZE REG-FIL WRK-MSG WRK-IS-VALID.
       *
            DISPLAY SCREEN-MAIN.
            DISPLAY SCREEN-MENU.
@@ -84,6 +86,9 @@
                    MOVE '48FILME NAO LOCALIZADO! NOVA EXCLUSAO (S/N)?'
                        TO WRK-MSG
                NOT INVALID KEY
+      *
+                   PERFORM 0310-SRC-GENRE
+      *
                    INITIALIZE WRK-MSG
                    DISPLAY SCREEN-EDIT-DDS
                    MOVE '41CONFIRMA A EXCLUSAO DO FILME (S/N)?'
@@ -115,12 +120,17 @@
            MOVE WRK-AWAIT TO WRK-CONTINUE.
        0300-PROCESS-DATA-END. EXIT.
 
+       0310-SRC-GENRE SECTION.
+           MOVE GENERO TO LNK-GEN-COD.
+           ADD 3 TO WRK-LINE GIVING LNK-GEN-DESC-LINE.
+           CALL 'SRVIDPRG' USING LNK-GENRES.
+       0310-SRC-GENRE-END. EXIT.
+
        0400-PRINT-RESULTS SECTION.
        0400-PRINT-RESULTS-END. EXIT.
 
        0500-CLOSE-DATA SECTION.
            CLOSE MOVIES.
-      *
            IF FS-MOVIES NOT EQUALS "00"
                MOVE '47ERRO AO FECHAR ARQUIVO DE DADOS DE FILMES.'
                    TO WRK-MSG
@@ -132,7 +142,6 @@
                    TO WS-ABEND-MESSAGE
                PERFORM 0600-ROT-ABEND
            END-IF.
-
        0500-CLOSE-DATA-END. EXIT.
 
        0600-ROT-ABEND SECTION.

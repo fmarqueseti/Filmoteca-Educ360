@@ -30,6 +30,7 @@
            COPY 'CPVIDMSG'. *> MESSAGES
            COPY 'CPVIDFCW'. *> MOVIES DAT WORKBOOK
            COPY 'CPVIDABE'. *> ABEND
+           COPY 'CPVIDSRC'. *> SEARCH RECORD GENRES
       *
        SCREEN SECTION.
            COPY 'SCVIDMAN'. *> MAIN SCREEN
@@ -39,6 +40,7 @@
       *
        PROCEDURE DIVISION.
        0000-MAIN SECTION.
+           INITIALIZE WRK-CONTINUE.
            PERFORM 0100-OPEN-DATA.
            PERFORM 0300-PROCESS-DATA UNTIL WRK-CONTINUE EQUAL 'N'
                                         OR WRK-CONTINUE EQUAL 'n'.
@@ -69,10 +71,10 @@
        0300-PROCESS-DATA SECTION.
            COPY 'CPVIDDTE'. *> DATE/TIME PROCEDURE
            MOVE "   * * * * ALTERACAO DE FILME * * * *"    TO WRK-TITLE.
-           MOVE "PF3=FIM   TAB=PROX CAMPO   ENTER=CONFIRMA" TO WRK-KEYS.
+           MOVE "PF3=FIM  TAB=PROX CAMPO  ENTER=CONFIRMA/ESCOLHE GENERO"
+             TO WRK-KEYS.
            MOVE 9                                           TO WRK-LINE.
-           INITIALIZE REG-FIL.
-           INITIALIZE WRK-MSG.
+           INITIALIZE REG-FIL WRK-MSG WRK-IS-VALID.
       *
            DISPLAY SCREEN-MAIN.
            DISPLAY SCREEN-MENU.
@@ -84,16 +86,16 @@
                    MOVE '48FILME NAO LOCALIZADO! NOVA CONSULTA (S/N)?'
                        TO WRK-MSG
                NOT INVALID KEY
+                   PERFORM 0310-SRC-GENRE
                    ACCEPT  SCREEN-EDIT-DDS
+                   PERFORM 0310-SRC-GENRE
       *
                    PERFORM 0200-VALIDATE-DATA
+      *
                    IF WRK-IS-VALID EQUALS 'N'
                        MOVE WRK-VALID-MESSAGE TO WRK-MSG
                        DISPLAY SCREEN-MSG
                        ACCEPT SCREEN-WAIT
-      *
-                       INITIALIZE WRK-MSG
-                       MOVE '27NOVO CADASTRO (S/N)?' TO WRK-MSG
                    ELSE
                        MOVE '42CONFIRMA A GRAVACAO DO FILME (S/N)?'
                            TO WRK-MSG
@@ -127,6 +129,10 @@
                MOVE WRK-AWAIT TO WRK-CONTINUE
            END-IF.
        0300-PROCESS-DATA-END. EXIT.
+
+       0310-SRC-GENRE SECTION.
+           COPY 'CPVIDGSE'. *> SEARCH GENRE ROUTINE
+       0310-SRC-GENRE-END. EXIT.
 
        0400-PRINT-RESULTS SECTION.
        0400-PRINT-RESULTS-END. EXIT.

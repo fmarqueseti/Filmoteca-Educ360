@@ -34,20 +34,17 @@
            01 FIL-EXP          PIC X(200).
       *
        WORKING-STORAGE SECTION.
-      *     COPY 'CPVIDMAN'. *> MAIN SCREEN
-      *     COPY 'CPVIDMNU'. *> MAIN MENU
-      *     COPY 'CPVIDEDT'. *> EDITION SCREEN
            COPY 'CPVIDMSG'. *> MESSAGES
            COPY 'CPVIDFCW'. *> MOVIES DAT WORKBOOK
            COPY 'CPVIDABE'. *> ABEND
       *
-       77 FS-MOVIES-EXP             PIC X(02).
+       77  FS-MOVIES-EXP            PIC X(02).
       *
-       01 WRK-ESTATISTICA.
+       01  WRK-ESTATISTICA.
            05 WRK-READ-LINES        PIC 9(02) USAGE COMP-3 VALUE ZEROES.
            05 WRK-WRITE-LINES       PIC 9(02) USAGE COMP-3 VALUE ZEROES.
-           05 WRK-READ-LINES-EDIT   PIC Z9  VALUE ZEROES.
-           05 WRK-WRITE-LINES-EDIT  PIC Z9  VALUE ZEROES.
+           05 WRK-READ-LINES-EDIT   PIC Z9                 VALUE ZEROES.
+           05 WRK-WRITE-LINES-EDIT  PIC Z9                 VALUE ZEROES.
       *
        SCREEN SECTION.
            COPY 'SCVIDMSG'. *> MESSAGES
@@ -68,7 +65,7 @@
       *
            IF FS-MOVIES-EXP NOT EQUAL "00"
                PERFORM 0500-CLOSE-DATA
-               MOVE '45ERRO AO ABRIR ARQUIVO DE ENTRADA (CSV).'
+               MOVE '45ERRO AO ABRIR ARQUIVO DE SAIDA (CSV).'
                    TO WRK-MSG
                DISPLAY SCREEN-MSG
                ACCEPT SCREEN-WAIT
